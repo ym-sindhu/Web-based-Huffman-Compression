@@ -1,0 +1,13 @@
+Hello! This is a sample text file for testing Huffman compression.
+The quick brown fox jumps over the lazy dog.
+Huffman coding is a lossless data compression algorithm.
+Characters that appear more frequently get shorter codes.
+This makes the overall compressed file smaller!
+
+Data Structures and Algorithms are fundamental to computer science.
+Binary trees, heaps, and greedy algorithms are used in Huffman coding.
+
+AAAAAABBBBBCCCCDDDEEF
+
+This line above demonstrates how frequent characters compress better.
+Notice how characters like A, B, C appear multiple times.

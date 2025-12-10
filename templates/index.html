@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Huffman | Quantum Compression</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.4);
+            --accent: #ec4899;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --error: #ef4444;
+            --terminal-bg: #000000;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(236, 72, 153, 0.15) 0%, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+      
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+       
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+       
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            opacity: 0.5;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h2 i {
+            color: var(--primary);
+            filter: drop-shadow(0 0 8px var(--primary-glow));
+        }
+
+        
+        .file-upload-wrapper {
+            position: relative;
+            width: 100%;
+            height: 120px;
+            border: 2px dashed var(--glass-border);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.02);
+            group: hover;
+        }
+
+        .file-upload-wrapper:hover, .file-upload-wrapper.drag-active {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+            transform: scale(1.01);
+        }
+
+        .file-upload-wrapper input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .upload-icon {
+            font-size: 2rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            transition: color 0.3s;
+        }
+
+        .file-upload-wrapper:hover .upload-icon {
+            color: var(--primary);
+        }
+
+        .file-label-text {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .file-selected-text {
+            color: var(--accent);
+            font-weight: 600;
+            margin-top: 5px;
+            font-size: 0.9rem;
+        }
+
+      
+        .action-btn {
+            width: 100%;
+            margin-top: 25px;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(135deg, var(--primary) 0%, #4f46e5 100%);
+            cursor: pointer;
+            box-shadow: 0 4px 15px var(--primary-glow);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--primary-glow);
+        }
+
+        .action-btn:active {
+            transform: translateY(0);
+        }
+
+       
+        .output-console {
+            margin-top: 25px;
+            background: var(--terminal-bg);
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            padding: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: #00ff00;
+            min-height: 0; 
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+
+        .output-console.active {
+            min-height: 80px;
+            max-height: 500px;
+            opacity: 1;
+            overflow-y: auto;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+        }
+
+       
+        .output-console::-webkit-scrollbar {
+            width: 8px;
+        }
+        .output-console::-webkit-scrollbar-track {
+            background: #111;
+        }
+        .output-console::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-label {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            color: var(--text-main);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+       
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border: 1px solid var(--glass-border);
+        }
+        
+        .download-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        
+        .hidden { display: none; }
+        .success-text { color: var(--success); }
+        .error-text { color: var(--error); }
+        .preview-text { color: #a5b4fc; white-space: pre-wrap; margin-top: 10px; border-left: 2px solid var(--glass-border); padding-left: 10px;}
+
+       
+        .loader {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #fff;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+
+        @keyframes rotation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .container { padding: 0 10px; }
+            .glass-card { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <i class="fa-solid fa-microchip fa-3x" style="color: var(--primary); margin-bottom: 15px; filter: drop-shadow(0 0 15px var(--primary-glow));"></i>
+            <h1>Huffman Compression</h1>
+            <p class="subtitle"></p>
+        </header>
+
+        <section class="glass-card">
+            <h2><i class="fa-solid fa-file-zipper"></i> Compress File</h2>
+            <form id="encodeForm" enctype="multipart/form-data">
+                
+                <div class="file-upload-wrapper" id="encodeDropZone">
+                    <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                    <p class="file-label-text">Click or Drag .txt file here</p>
+                    <p class="file-selected-text" id="encodeFileName"></p>
+                    <input type="file" id="inputFile" name="inputFile" accept=".txt" required onchange="updateFileName(this, 'encodeFileName')">
+                </div>
+
+                <button type="submit" class="action-btn" id="encodeBtn">
+                    <span>Compress Data</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div id="encodeOutput" class="output-console">
+                </div>
+        </section>
+
+        <section class="glass-card">
+            <h2><i class="fa-solid fa-file-code"></i> Decompress File</h2>
+            <form id="decodeForm" enctype="multipart/form-data">
+                
+                <div class="file-upload-wrapper" id="decodeDropZone">
+                    <i class="fa-solid fa-box-open upload-icon"></i>
+                    <p class="file-label-text">Click or Drag .huff file here</p>
+                    <p class="file-selected-text" id="decodeFileName"></p>
+                    <input type="file" id="compressedFile" name="compressedFile" accept=".huff" required onchange="updateFileName(this, 'decodeFileName')">
+                </div>
+
+                <button type="submit" class="action-btn" style="background: linear-gradient(135deg, var(--accent) 0%, #be185d 100%);">
+                    <span>Decompress Data</span>
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+            </form>
+
+            <div id="decodeOutput" class="output-console">
+                </div>
+        </section>
+    </div>
+
+    <script>
+        
+        function updateFileName(input, targetId) {
+            const fileNameDisplay = document.getElementById(targetId);
+            if (input.files && input.files[0]) {
+                fileNameDisplay.innerHTML = `<i class="fa-solid fa-check"></i> ${input.files[0].name}`;
+                
+                input.parentElement.style.borderColor = 'var(--success)';
+                input.parentElement.querySelector('.upload-icon').style.color = 'var(--success)';
+            } else {
+                fileNameDisplay.textContent = "";
+            }
+        }
+
+       
+        document.getElementById('encodeForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const fileInput = document.getElementById('inputFile');
+            const output = document.getElementById('encodeOutput');
+            const btn = document.getElementById('encodeBtn');
+            
+            if (!fileInput.files[0]) {
+                output.classList.add('active');
+                output.innerHTML = '<p class="error-text">⚠️ Please select a .txt file first.</p>';
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('inputFile', fileInput.files[0]);
+            
+            
+            output.classList.add('active');
+            output.innerHTML = '<div><span class="loader"></span> <span style="margin-left:10px">Processing algorithm...</span></div>';
+            
+            try {
+                const response = await fetch('/encode', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    const compressionRatio = parseFloat(response.headers.get('X-Compression-Ratio') || '0');
+                    const compressionPercent = (compressionRatio * 100).toFixed(2);
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    
+                   
+                    output.innerHTML = `
+                        <p class="success-text"><i class="fa-solid fa-terminal"></i> PROCESS COMPLETE_</p>
+                        <div class="stats-grid">
+                            <div class="stat-box">
+                                <span class="stat-label">RATIO</span>
+                                <span class="stat-value" style="color:var(--accent)">${compressionPercent}%</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-label">SIZE</span>
+                                <span class="stat-value">${formatBytes(blob.size)}</span>
+                            </div>
+                        </div>
+                        <a href="${url}" download="compressed.huff" class="download-btn">
+                            <i class="fa-solid fa-download"></i> Download .huff
+                        </a>
+                        <p style="margin-top:10px; font-size:0.75rem; color:#666;">// Next: Upload this file to Decompressor</p>
+                    `;
+                    
+                    setTimeout(() => {
+                        const link = output.querySelector('a[download]');
+                        if (link) link.click();
+                    }, 800);
+                    
+                } else {
+                    const errorText = await response.text();
+                    output.innerHTML = `<p class="error-text">❌ Error: ${errorText}</p>`;
+                }
+                
+            } catch (error) {
+                output.innerHTML = `<p class="error-text">❌ System Error: ${error.message}</p>`;
+            }
+        });
+        
+    
+        document.getElementById('decodeForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const fileInput = document.getElementById('compressedFile');
+            const output = document.getElementById('decodeOutput');
+            
+            if (!fileInput.files[0]) {
+                output.classList.add('active');
+                output.innerHTML = '<p class="error-text">⚠️ Please select a .huff file first.</p>';
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('compressedFile', fileInput.files[0]);
+            
+            output.classList.add('active');
+            output.innerHTML = '<div><span class="loader"></span> <span style="margin-left:10px">Decoding binary tree...</span></div>';
+            
+            try {
+                const response = await fetch('/decode', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const text = await blob.text();
+                    const preview = text.length > 300 ? text.substring(0, 300) + '...' : text;
+                    
+                    output.innerHTML = `
+                        <p class="success-text"><i class="fa-solid fa-check-circle"></i> RESTORATION COMPLETE_</p>
+                        <div class="stats-grid">
+                            <div class="stat-box">
+                                <span class="stat-label">CHARS</span>
+                                <span class="stat-value">${text.length}</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-label">STATUS</span>
+                                <span class="stat-value" style="color:var(--success)">OK</span>
+                            </div>
+                        </div>
+                        <div style="margin: 10px 0;">
+                            <span style="color:#666; font-size:0.75rem;">// DATA PREVIEW:</span>
+                            <div class="preview-text">${escapeHtml(preview)}</div>
+                        </div>
+                        <a href="${url}" download="decompressed.txt" class="download-btn">
+                            <i class="fa-solid fa-file-lines"></i> Download Original .txt
+                        </a>
+                    `;
+                    
+                    setTimeout(() => {
+                        const link = output.querySelector('a[download]');
+                        if (link) link.click();
+                    }, 800);
+                    
+                } else {
+                    const errorText = await response.text();
+                    output.innerHTML = `<p class="error-text">❌ Error: ${errorText}</p>`;
+                }
+                
+            } catch (error) {
+                output.innerHTML = `<p class="error-text">❌ System Error: ${error.message}</p>`;
+            }
+        });
+
+        // Helper function for pretty bytes
+        function formatBytes(bytes, decimals = 2) {
+            if (!+bytes) return '0 Bytes';
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['Bytes', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
